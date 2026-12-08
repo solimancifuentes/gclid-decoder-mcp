@@ -1,0 +1,56 @@
+{
+  "name": "gclid-decoder-mcp",
+  "version": "0.1.0",
+  "description": "Local, read-only TypeScript MCP server for decoding Google Ads click IDs (GCLIDs) with Zod validation, cancellation, redaction, and Vitest tests.",
+  "license": "MIT",
+  "author": "Soliman Cifuentes",
+  "type": "module",
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "bin": {
+    "gclid-decoder-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/solimancifuentes/gclid-decoder-mcp.git"
+  },
+  "homepage": "https://github.com/solimancifuentes/gclid-decoder-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/solimancifuentes/gclid-decoder-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gclid",
+    "google-ads",
+    "protobuf",
+    "typescript",
+    "zod"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && chmod +x dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "tsx src/index.ts",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
