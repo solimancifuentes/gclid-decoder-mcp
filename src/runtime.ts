@@ -89,11 +89,11 @@ export class FifoConcurrencyLimiter {
   constructor(options?: LimiterOptions) {
     this.maxConcurrent = options?.maxConcurrent ?? 4;
     this.maxQueue = options?.maxQueue ?? 32;
-    if (this.maxConcurrent < 1) {
-      throw new RangeError("maxConcurrent must be at least 1.");
+    if (!Number.isInteger(this.maxConcurrent) || this.maxConcurrent < 1) {
+      throw new RangeError("maxConcurrent must be an integer of at least 1.");
     }
-    if (this.maxQueue < 0) {
-      throw new RangeError("maxQueue must be at least 0.");
+    if (!Number.isInteger(this.maxQueue) || this.maxQueue < 0) {
+      throw new RangeError("maxQueue must be a nonnegative integer.");
     }
   }
 
