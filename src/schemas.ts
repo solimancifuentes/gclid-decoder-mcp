@@ -190,7 +190,7 @@ export const serverInfoOutputSchema = z.object({
     max_input_chars: z.number().int().positive(),
     max_batch_size: z.number().int().positive(),
     max_concurrent: z.number().int().positive(),
-    max_queue: z.number().int().positive(),
+    max_queue: z.number().int().nonnegative(),
   }),
   privacy: z.object({
     network_calls: z.literal(false),

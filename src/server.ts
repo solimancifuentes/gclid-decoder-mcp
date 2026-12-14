@@ -67,7 +67,7 @@ export function createServer(options?: CreateServerOptions): McpServer {
     {
       title: "Decode GCLID",
       description:
-        "Decode one Google Ads click ID (GCLID) locally, extracting gclid from a landing-page URL if supplied. Long IDs include a precision note because the exact click time may be unknown. Use decode_gclid_batch for multiple IDs.",
+        "Decode one Google Ads click ID (GCLID) locally with zero network calls, extracting gclid from a landing-page URL if supplied. Long IDs include a precision note because the exact click time may be unknown. Use decode_gclid_batch for multiple IDs.",
       inputSchema: decodeGclidInputSchema,
       outputSchema: decoderOutputSchema(decodeSuccessOutputSchema),
       annotations: READ_ONLY_ANNOTATIONS,
@@ -141,7 +141,7 @@ export function createServer(options?: CreateServerOptions): McpServer {
     {
       title: "Decode GCLID Batch",
       description:
-        "Decode 2–50 Google Ads click IDs (GCLIDs) or landing-page URLs locally in one call. For one ID, use decode_gclid. Each failed decode has its own error code and leaves other results intact. For 51–500 inputs, set truncate_over_limit to decode only the first 50. Then truncated is true and omitted_count reports how many were skipped.",
+        "Decode up to 50 Google Ads click IDs (GCLIDs) or landing-page URLs locally in one call. For one ID, use decode_gclid. Each failed decode has its own error code and leaves other results intact. For 51–500 inputs, set truncate_over_limit to decode only the first 50. Then truncated is true and omitted_count reports how many were skipped.",
       inputSchema: decodeGclidBatchInputSchema,
       outputSchema: decoderOutputSchema(decodeBatchOutputSchema),
       annotations: READ_ONLY_ANNOTATIONS,
@@ -247,14 +247,6 @@ export function createServer(options?: CreateServerOptions): McpServer {
     },
   );
 
-  const limits = () => ({
-    max_gclid_chars: MAX_GCLID_CHARS,
-    max_gclid_bytes: MAX_GCLID_BYTES,
-    max_input_chars: MAX_INPUT_CHARS,
-    max_batch_size: MAX_BATCH_SIZE,
-    max_concurrent: limiter.maxConcurrent,
-    max_queue: limiter.maxQueue,
-  });
   server.registerTool(
     "server_info",
     {
@@ -262,10 +254,7 @@ export function createServer(options?: CreateServerOptions): McpServer {
       description:
         "Check the server version, supported GCLID layouts, limits and privacy guarantees before decoding.",
       inputSchema: serverInfoInputSchema,
-      // A disabled queue (maxQueue: 0) is valid at runtime but outside this schema.
-      outputSchema: serverInfoOutputSchema.shape.limits.safeParse(limits()).success
-        ? serverInfoOutputSchema
-        : undefined,
+      outputSchema: serverInfoOutputSchema,
       annotations: READ_ONLY_ANNOTATIONS,
     },
     async (_args, extra): Promise<CallToolResult> => {
@@ -275,7 +264,14 @@ export function createServer(options?: CreateServerOptions): McpServer {
         name: SERVER_NAME,
         version: SERVER_VERSION,
         supported_layouts: ["short", "legacy", "long"],
-        limits: limits(),
+        limits: {
+          max_gclid_chars: MAX_GCLID_CHARS,
+          max_gclid_bytes: MAX_GCLID_BYTES,
+          max_input_chars: MAX_INPUT_CHARS,
+          max_batch_size: MAX_BATCH_SIZE,
+          max_concurrent: limiter.maxConcurrent,
+          max_queue: limiter.maxQueue,
+        },
         privacy: {
           network_calls: false,
           stores_inputs: false,

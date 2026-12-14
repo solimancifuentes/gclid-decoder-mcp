@@ -91,12 +91,13 @@ describe("MCP protocol end-to-end", () => {
     expect(result.structuredContent).toMatchObject({ error: { code: "unknown_layout" } });
   });
 
-  it("reports a disabled queue without advertising an incompatible schema", async () => {
+  it("advertises a server_info schema that accepts a disabled queue", async () => {
     const { client } = await connectPair({ limiterOptions: { maxQueue: 0 } });
     const { tools } = await client.listTools();
-    expect(tools.find((tool) => tool.name === "server_info")?.outputSchema).toBeUndefined();
+    expect(tools.find((tool) => tool.name === "server_info")?.outputSchema).toBeDefined();
     const result = await client.callTool({ name: "server_info", arguments: {} });
-    expect(result.structuredContent).toMatchObject({ limits: { max_queue: 0 } });
+    const parsed = serverInfoOutputSchema.parse(result.structuredContent);
+    expect(parsed.limits.max_queue).toBe(0);
   });
 
   it("returns verified server_info metadata", async () => {

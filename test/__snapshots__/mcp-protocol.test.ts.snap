@@ -10,7 +10,7 @@ exports[`MCP protocol end-to-end > lists all three read-only tools with schemas 
       "openWorldHint": false,
       "readOnlyHint": true,
     },
-    "description": "Decode one Google Ads click ID (GCLID) locally, extracting gclid from a landing-page URL if supplied. Long IDs include a precision note because the exact click time may be unknown. Use decode_gclid_batch for multiple IDs.",
+    "description": "Decode one Google Ads click ID (GCLID) locally with zero network calls, extracting gclid from a landing-page URL if supplied. Long IDs include a precision note because the exact click time may be unknown. Use decode_gclid_batch for multiple IDs.",
     "execution": {
       "taskSupport": "forbidden",
     },
@@ -292,7 +292,7 @@ exports[`MCP protocol end-to-end > lists all three read-only tools with schemas 
       "openWorldHint": false,
       "readOnlyHint": true,
     },
-    "description": "Decode 2–50 Google Ads click IDs (GCLIDs) or landing-page URLs locally in one call. For one ID, use decode_gclid. Each failed decode has its own error code and leaves other results intact. For 51–500 inputs, set truncate_over_limit to decode only the first 50. Then truncated is true and omitted_count reports how many were skipped.",
+    "description": "Decode up to 50 Google Ads click IDs (GCLIDs) or landing-page URLs locally in one call. For one ID, use decode_gclid. Each failed decode has its own error code and leaves other results intact. For 51–500 inputs, set truncate_over_limit to decode only the first 50. Then truncated is true and omitted_count reports how many were skipped.",
     "execution": {
       "taskSupport": "forbidden",
     },
@@ -729,8 +729,8 @@ exports[`MCP protocol end-to-end > lists all three read-only tools with schemas 
               "type": "integer",
             },
             "max_queue": {
-              "exclusiveMinimum": 0,
               "maximum": 9007199254740991,
+              "minimum": 0,
               "type": "integer",
             },
           },
