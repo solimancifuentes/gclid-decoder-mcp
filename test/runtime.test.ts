@@ -10,6 +10,24 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
 }
 
 describe("FifoConcurrencyLimiter", () => {
+  it.each([NaN, Infinity, -Infinity, 1.5, -1, 0])("rejects maxConcurrent %s", (maxConcurrent) => {
+    expect(() => new FifoConcurrencyLimiter({ maxConcurrent })).toThrow(
+      new RangeError("maxConcurrent must be an integer of at least 1."),
+    );
+  });
+
+  it.each([NaN, Infinity, -Infinity, 1.5, -1])("rejects maxQueue %s", (maxQueue) => {
+    expect(() => new FifoConcurrencyLimiter({ maxQueue })).toThrow(
+      new RangeError("maxQueue must be a nonnegative integer."),
+    );
+  });
+
+  it("runs tasks with the default limits", async () => {
+    const limiter = new FifoConcurrencyLimiter();
+    expect(limiter).toMatchObject({ maxConcurrent: 4, maxQueue: 32 });
+    await expect(limiter.run({ timeoutMs: 2000 }, async () => 42)).resolves.toBe(42);
+  });
+
   it("executes queued tasks in strict FIFO order", async () => {
     const limiter = new FifoConcurrencyLimiter({ maxConcurrent: 1, maxQueue: 10 });
     const gate = deferred();
@@ -67,21 +85,21 @@ describe("FifoConcurrencyLimiter", () => {
     expect(cancelledTaskRan).toBe(false);
   });
 
-  it("rejects immediately with overloaded when queue is full", async () => {
-    const limiter = new FifoConcurrencyLimiter({ maxConcurrent: 1, maxQueue: 1 });
+  it.each([0, 1])("rejects excess work with maxQueue %i", async (maxQueue) => {
+    const limiter = new FifoConcurrencyLimiter({ maxConcurrent: 1, maxQueue });
     const gate = deferred();
 
-    const p1 = limiter.run({ timeoutMs: 2000 }, async () => {
+    const active = limiter.run({ timeoutMs: 2000 }, async () => {
       await gate.promise;
     });
-    const p2 = limiter.run({ timeoutMs: 2000 }, async () => {});
-    const p3 = limiter.run({ timeoutMs: 2000 }, async () => {});
+    const queued = Array.from({ length: maxQueue }, () => limiter.run({ timeoutMs: 2000 }, async () => {}));
+    const excess = limiter.run({ timeoutMs: 2000 }, async () => {});
 
-    await expect(p3).rejects.toBeInstanceOf(RuntimeError);
-    await expect(p3).rejects.toMatchObject({ code: "overloaded" });
+    await expect(excess).rejects.toBeInstanceOf(RuntimeError);
+    await expect(excess).rejects.toMatchObject({ code: "overloaded" });
 
     gate.resolve();
-    await Promise.all([p1, p2]);
+    await Promise.all([active, ...queued]);
   });
 
   it("distinguishes timeout from client cancellation", async () => {
