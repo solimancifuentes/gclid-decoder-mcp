@@ -22,17 +22,28 @@ export const ianaTimezoneSchema = z
   .max(64, "Timezone identifier is too long.")
   .refine(isValidIanaTimezone, "Must be a valid IANA timezone (for example, UTC or America/Los_Angeles).");
 
+const inputDescription =
+  `Raw GCLID or landing-page URL containing gclid= (max ${MAX_INPUT_CHARS} characters).`;
+
+const decodeOptions = {
+  timezone: ianaTimezoneSchema.default("UTC").describe("IANA timezone for local time in results (default UTC)."),
+  include_raw_fields: z.boolean().default(false)
+    .describe("Include decoded protobuf fields and the blob when present (default false)."),
+  redact_input: z.boolean().default(false)
+    .describe("Mask the returned GCLID (default false). Raw fields remain visible if requested."),
+};
+
 export const decodeGclidInputSchema = z
   .object({
     input: z
       .string()
       .trim()
       .min(1, "A GCLID or URL containing a gclid parameter is required.")
-      .max(MAX_INPUT_CHARS, `Input must be ${MAX_INPUT_CHARS} characters or fewer.`),
-    timezone: ianaTimezoneSchema.default("UTC"),
-    include_raw_fields: z.boolean().default(false),
-    redact_input: z.boolean().default(false),
-    timeout_ms: z.number().int().min(50).max(10_000).default(2_000),
+      .max(MAX_INPUT_CHARS, `Input must be ${MAX_INPUT_CHARS} characters or fewer.`)
+      .describe(inputDescription),
+    ...decodeOptions,
+    timeout_ms: z.number().int().min(50).max(10_000).default(2_000)
+      .describe("Timeout for the call in milliseconds (50–10000, default 2000)."),
   })
   .strict();
 
@@ -44,18 +55,20 @@ export const decodeGclidBatchInputSchema = z
       .array(
         z
           .string()
-          .max(MAX_INPUT_CHARS, `Each input must be ${MAX_INPUT_CHARS} characters or fewer.`),
+          .max(MAX_INPUT_CHARS, `Each input must be ${MAX_INPUT_CHARS} characters or fewer.`)
+          .describe(inputDescription),
       )
       .min(1, "At least one input is required.")
       .max(
         MAX_TRUNCATED_BATCH_INPUT,
         `Batch input array cannot exceed ${MAX_TRUNCATED_BATCH_INPUT} items.`,
-      ),
-    timezone: ianaTimezoneSchema.default("UTC"),
-    include_raw_fields: z.boolean().default(false),
-    redact_input: z.boolean().default(false),
-    truncate_over_limit: z.boolean().default(false),
-    timeout_ms: z.number().int().min(50).max(15_000).default(5_000),
+      )
+      .describe(`Supply 1–${MAX_BATCH_SIZE} GCLIDs or URLs. With truncate_over_limit, supply up to ${MAX_TRUNCATED_BATCH_INPUT} and decode only the first ${MAX_BATCH_SIZE}.`),
+    ...decodeOptions,
+    truncate_over_limit: z.boolean().default(false)
+      .describe("By default (false), more than 50 inputs are invalid arguments. Set true to accept up to 500, decode the first 50 and report skips via truncated and omitted_count."),
+    timeout_ms: z.number().int().min(50).max(15_000).default(5_000)
+      .describe("Timeout for the whole batch in milliseconds (50–15000, default 5000)."),
   })
   .strict()
   .superRefine((data, ctx) => {
@@ -133,6 +146,13 @@ export const toolErrorOutputSchema = z.object({
   }),
 });
 
+// SDK 1.32 skips errors on the server, but its client validates structured errors
+// after tools/list. Advertise both shapes while validating successes as before.
+export function decoderOutputSchema(success: z.ZodObject) {
+  const { anyOf } = z.toJSONSchema(z.union([success, toolErrorOutputSchema]), { target: "draft-7" });
+  return success.meta({ properties: undefined, required: undefined, additionalProperties: undefined, anyOf });
+}
+
 export const batchItemOutputSchema = z.union([
   z.object({
     index: z.number().int().nonnegative(),
@@ -150,7 +170,7 @@ export const batchItemOutputSchema = z.union([
 ]);
 
 export const decodeBatchOutputSchema = z.object({
-  total: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative().describe("Inputs processed, including failures but excluding omissions."),
   succeeded: z.number().int().nonnegative(),
   failed: z.number().int().nonnegative(),
   truncated: z.boolean(),
@@ -170,7 +190,7 @@ export const serverInfoOutputSchema = z.object({
     max_input_chars: z.number().int().positive(),
     max_batch_size: z.number().int().positive(),
     max_concurrent: z.number().int().positive(),
-    max_queue: z.number().int().positive(),
+    max_queue: z.number().int().nonnegative(),
   }),
   privacy: z.object({
     network_calls: z.literal(false),

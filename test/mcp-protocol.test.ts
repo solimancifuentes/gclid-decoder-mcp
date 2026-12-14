@@ -1,5 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { z } from "zod";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   LONG_UNVERIFIED_PRECISION_NOTE,
@@ -11,6 +12,7 @@ import {
   decodeBatchOutputSchema,
   decodeSuccessOutputSchema,
   serverInfoOutputSchema,
+  toolErrorOutputSchema,
 } from "../src/schemas.js";
 import {
   SYNTHETIC_LEGACY,
@@ -46,7 +48,31 @@ describe("MCP protocol end-to-end", () => {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();
     expect(names).toEqual(["decode_gclid", "decode_gclid_batch", "server_info"]);
+    const requiredFields = new Map([
+      ["decode_gclid", z.toJSONSchema(decodeSuccessOutputSchema).required],
+      ["decode_gclid_batch", z.toJSONSchema(decodeBatchOutputSchema).required],
+      ["server_info", z.toJSONSchema(serverInfoOutputSchema).required],
+    ]);
     for (const tool of tools) {
+      for (const property of Object.values(tool.inputSchema.properties ?? {})) {
+        expect(property).toMatchObject({ description: expect.stringMatching(/\S/) });
+      }
+      const required = requiredFields.get(tool.name);
+      if (tool.name === "server_info") {
+        expect(tool.outputSchema).toMatchObject({ required });
+      } else {
+        expect(tool.outputSchema).toMatchObject({
+          anyOf: [{ required }, { required: z.toJSONSchema(toolErrorOutputSchema).required }],
+        });
+      }
+      if (tool.name === "decode_gclid_batch") {
+        expect(tool.inputSchema.properties?.inputs).toMatchObject({
+          items: { description: expect.stringMatching(/\S/) },
+        });
+        expect(tool.description).toMatch(/\bdecode_gclid\b/);
+      } else if (tool.name === "decode_gclid") {
+        expect(tool.description).toContain("decode_gclid_batch");
+      }
       expect(tool.annotations).toMatchObject({
         readOnlyHint: true,
         destructiveHint: false,
@@ -54,6 +80,24 @@ describe("MCP protocol end-to-end", () => {
         openWorldHint: false,
       });
     }
+    expect(tools).toMatchSnapshot();
+  });
+
+  it("preserves structured errors after the client caches output schemas", async () => {
+    const { client } = await connectPair();
+    await client.listTools();
+    const result = await client.callTool({ name: "decode_gclid", arguments: { input: "bad" } });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).toMatchObject({ error: { code: "unknown_layout" } });
+  });
+
+  it("advertises a server_info schema that accepts a disabled queue", async () => {
+    const { client } = await connectPair({ limiterOptions: { maxQueue: 0 } });
+    const { tools } = await client.listTools();
+    expect(tools.find((tool) => tool.name === "server_info")?.outputSchema).toBeDefined();
+    const result = await client.callTool({ name: "server_info", arguments: {} });
+    const parsed = serverInfoOutputSchema.parse(result.structuredContent);
+    expect(parsed.limits.max_queue).toBe(0);
   });
 
   it("returns verified server_info metadata", async () => {

@@ -1,0 +1,800 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MCP protocol end-to-end > lists all three read-only tools with schemas and annotations 1`] = `
+[
+  {
+    "_meta": undefined,
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Decode one Google Ads click ID (GCLID) locally with zero network calls, extracting gclid from a landing-page URL if supplied. Long IDs include a precision note because the exact click time may be unknown. Use decode_gclid_batch for multiple IDs.",
+    "execution": {
+      "taskSupport": "forbidden",
+    },
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "include_raw_fields": {
+          "default": false,
+          "description": "Include decoded protobuf fields and the blob when present (default false).",
+          "type": "boolean",
+        },
+        "input": {
+          "description": "Raw GCLID or landing-page URL containing gclid= (max 2048 characters).",
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string",
+        },
+        "redact_input": {
+          "default": false,
+          "description": "Mask the returned GCLID (default false). Raw fields remain visible if requested.",
+          "type": "boolean",
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "description": "Timeout for the call in milliseconds (50–10000, default 2000).",
+          "maximum": 10000,
+          "minimum": 50,
+          "type": "integer",
+        },
+        "timezone": {
+          "default": "UTC",
+          "description": "IANA timezone for local time in results (default UTC).",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "input",
+      ],
+      "type": "object",
+    },
+    "name": "decode_gclid",
+    "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "blob": {
+              "additionalProperties": false,
+              "properties": {
+                "next4": {
+                  "type": "string",
+                },
+                "prefix": {
+                  "type": "string",
+                },
+                "rest": {
+                  "type": "string",
+                },
+              },
+              "required": [
+                "prefix",
+                "next4",
+                "rest",
+              ],
+              "type": "object",
+            },
+            "extracted_from_url": {
+              "type": "boolean",
+            },
+            "fields": {
+              "items": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "path": {
+                        "items": {
+                          "maximum": 9007199254740991,
+                          "minimum": -9007199254740991,
+                          "type": "integer",
+                        },
+                        "type": "array",
+                      },
+                      "value": {
+                        "type": "string",
+                      },
+                      "wire": {
+                        "enum": [
+                          "varint",
+                          "fixed32",
+                        ],
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "path",
+                      "wire",
+                      "value",
+                    ],
+                    "type": "object",
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "hex": {
+                        "type": "string",
+                      },
+                      "path": {
+                        "items": {
+                          "maximum": 9007199254740991,
+                          "minimum": -9007199254740991,
+                          "type": "integer",
+                        },
+                        "type": "array",
+                      },
+                      "wire": {
+                        "const": "bytes",
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "path",
+                      "wire",
+                      "hex",
+                    ],
+                    "type": "object",
+                  },
+                ],
+              },
+              "type": "array",
+            },
+            "gclid": {
+              "type": "string",
+            },
+            "layout": {
+              "enum": [
+                "short",
+                "legacy",
+                "long",
+              ],
+              "type": "string",
+            },
+            "redacted": {
+              "type": "boolean",
+            },
+            "time": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "click_instant",
+                      "type": "string",
+                    },
+                    "local": {
+                      "type": "string",
+                    },
+                    "timestamp": {
+                      "type": "string",
+                    },
+                    "timezone": {
+                      "type": "string",
+                    },
+                    "unit": {
+                      "const": "microseconds",
+                      "type": "string",
+                    },
+                    "utc": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "kind",
+                    "unit",
+                    "timestamp",
+                    "utc",
+                    "timezone",
+                    "local",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "click_date",
+                      "type": "string",
+                    },
+                    "local": {
+                      "type": "string",
+                    },
+                    "pacific_date": {
+                      "type": "string",
+                    },
+                    "pacific_midnight": {
+                      "type": "boolean",
+                    },
+                    "precision_note": {
+                      "type": "string",
+                    },
+                    "timestamp": {
+                      "type": "string",
+                    },
+                    "timezone": {
+                      "type": "string",
+                    },
+                    "unit": {
+                      "const": "seconds",
+                      "type": "string",
+                    },
+                    "utc": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "kind",
+                    "unit",
+                    "timestamp",
+                    "utc",
+                    "timezone",
+                    "local",
+                    "pacific_date",
+                    "pacific_midnight",
+                    "precision_note",
+                  ],
+                  "type": "object",
+                },
+              ],
+            },
+          },
+          "required": [
+            "gclid",
+            "extracted_from_url",
+            "redacted",
+            "layout",
+            "time",
+          ],
+          "type": "object",
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string",
+                },
+                "message": {
+                  "type": "string",
+                },
+              },
+              "required": [
+                "code",
+                "message",
+              ],
+              "type": "object",
+            },
+          },
+          "required": [
+            "error",
+          ],
+          "type": "object",
+        },
+      ],
+      "type": "object",
+    },
+    "title": "Decode GCLID",
+  },
+  {
+    "_meta": undefined,
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Decode up to 50 Google Ads click IDs (GCLIDs) or landing-page URLs locally in one call. For one ID, use decode_gclid. Each failed decode has its own error code and leaves other results intact. For 51–500 inputs, set truncate_over_limit to decode only the first 50. Then truncated is true and omitted_count reports how many were skipped.",
+    "execution": {
+      "taskSupport": "forbidden",
+    },
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "include_raw_fields": {
+          "default": false,
+          "description": "Include decoded protobuf fields and the blob when present (default false).",
+          "type": "boolean",
+        },
+        "inputs": {
+          "description": "Supply 1–50 GCLIDs or URLs. With truncate_over_limit, supply up to 500 and decode only the first 50.",
+          "items": {
+            "description": "Raw GCLID or landing-page URL containing gclid= (max 2048 characters).",
+            "maxLength": 2048,
+            "type": "string",
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "type": "array",
+        },
+        "redact_input": {
+          "default": false,
+          "description": "Mask the returned GCLID (default false). Raw fields remain visible if requested.",
+          "type": "boolean",
+        },
+        "timeout_ms": {
+          "default": 5000,
+          "description": "Timeout for the whole batch in milliseconds (50–15000, default 5000).",
+          "maximum": 15000,
+          "minimum": 50,
+          "type": "integer",
+        },
+        "timezone": {
+          "default": "UTC",
+          "description": "IANA timezone for local time in results (default UTC).",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string",
+        },
+        "truncate_over_limit": {
+          "default": false,
+          "description": "By default (false), more than 50 inputs are invalid arguments. Set true to accept up to 500, decode the first 50 and report skips via truncated and omitted_count.",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "inputs",
+      ],
+      "type": "object",
+    },
+    "name": "decode_gclid_batch",
+    "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "failed": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer",
+            },
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "index": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer",
+                      },
+                      "ok": {
+                        "const": true,
+                        "type": "boolean",
+                      },
+                      "result": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "blob": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "next4": {
+                                "type": "string",
+                              },
+                              "prefix": {
+                                "type": "string",
+                              },
+                              "rest": {
+                                "type": "string",
+                              },
+                            },
+                            "required": [
+                              "prefix",
+                              "next4",
+                              "rest",
+                            ],
+                            "type": "object",
+                          },
+                          "extracted_from_url": {
+                            "type": "boolean",
+                          },
+                          "fields": {
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "path": {
+                                      "items": {
+                                        "maximum": 9007199254740991,
+                                        "minimum": -9007199254740991,
+                                        "type": "integer",
+                                      },
+                                      "type": "array",
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                    },
+                                    "wire": {
+                                      "enum": [
+                                        "varint",
+                                        "fixed32",
+                                      ],
+                                      "type": "string",
+                                    },
+                                  },
+                                  "required": [
+                                    "path",
+                                    "wire",
+                                    "value",
+                                  ],
+                                  "type": "object",
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "hex": {
+                                      "type": "string",
+                                    },
+                                    "path": {
+                                      "items": {
+                                        "maximum": 9007199254740991,
+                                        "minimum": -9007199254740991,
+                                        "type": "integer",
+                                      },
+                                      "type": "array",
+                                    },
+                                    "wire": {
+                                      "const": "bytes",
+                                      "type": "string",
+                                    },
+                                  },
+                                  "required": [
+                                    "path",
+                                    "wire",
+                                    "hex",
+                                  ],
+                                  "type": "object",
+                                },
+                              ],
+                            },
+                            "type": "array",
+                          },
+                          "gclid": {
+                            "type": "string",
+                          },
+                          "layout": {
+                            "enum": [
+                              "short",
+                              "legacy",
+                              "long",
+                            ],
+                            "type": "string",
+                          },
+                          "redacted": {
+                            "type": "boolean",
+                          },
+                          "time": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "kind": {
+                                    "const": "click_instant",
+                                    "type": "string",
+                                  },
+                                  "local": {
+                                    "type": "string",
+                                  },
+                                  "timestamp": {
+                                    "type": "string",
+                                  },
+                                  "timezone": {
+                                    "type": "string",
+                                  },
+                                  "unit": {
+                                    "const": "microseconds",
+                                    "type": "string",
+                                  },
+                                  "utc": {
+                                    "type": "string",
+                                  },
+                                },
+                                "required": [
+                                  "kind",
+                                  "unit",
+                                  "timestamp",
+                                  "utc",
+                                  "timezone",
+                                  "local",
+                                ],
+                                "type": "object",
+                              },
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "kind": {
+                                    "const": "click_date",
+                                    "type": "string",
+                                  },
+                                  "local": {
+                                    "type": "string",
+                                  },
+                                  "pacific_date": {
+                                    "type": "string",
+                                  },
+                                  "pacific_midnight": {
+                                    "type": "boolean",
+                                  },
+                                  "precision_note": {
+                                    "type": "string",
+                                  },
+                                  "timestamp": {
+                                    "type": "string",
+                                  },
+                                  "timezone": {
+                                    "type": "string",
+                                  },
+                                  "unit": {
+                                    "const": "seconds",
+                                    "type": "string",
+                                  },
+                                  "utc": {
+                                    "type": "string",
+                                  },
+                                },
+                                "required": [
+                                  "kind",
+                                  "unit",
+                                  "timestamp",
+                                  "utc",
+                                  "timezone",
+                                  "local",
+                                  "pacific_date",
+                                  "pacific_midnight",
+                                  "precision_note",
+                                ],
+                                "type": "object",
+                              },
+                            ],
+                          },
+                        },
+                        "required": [
+                          "gclid",
+                          "extracted_from_url",
+                          "redacted",
+                          "layout",
+                          "time",
+                        ],
+                        "type": "object",
+                      },
+                    },
+                    "required": [
+                      "index",
+                      "ok",
+                      "result",
+                    ],
+                    "type": "object",
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "error": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                          },
+                          "message": {
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "code",
+                          "message",
+                        ],
+                        "type": "object",
+                      },
+                      "index": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer",
+                      },
+                      "ok": {
+                        "const": false,
+                        "type": "boolean",
+                      },
+                    },
+                    "required": [
+                      "index",
+                      "ok",
+                      "error",
+                    ],
+                    "type": "object",
+                  },
+                ],
+              },
+              "type": "array",
+            },
+            "omitted_count": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer",
+            },
+            "succeeded": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer",
+            },
+            "total": {
+              "description": "Inputs processed, including failures but excluding omissions.",
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer",
+            },
+            "truncated": {
+              "type": "boolean",
+            },
+          },
+          "required": [
+            "total",
+            "succeeded",
+            "failed",
+            "truncated",
+            "omitted_count",
+            "items",
+          ],
+          "type": "object",
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string",
+                },
+                "message": {
+                  "type": "string",
+                },
+              },
+              "required": [
+                "code",
+                "message",
+              ],
+              "type": "object",
+            },
+          },
+          "required": [
+            "error",
+          ],
+          "type": "object",
+        },
+      ],
+      "type": "object",
+    },
+    "title": "Decode GCLID Batch",
+  },
+  {
+    "_meta": undefined,
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+    },
+    "description": "Check the server version, supported GCLID layouts, limits and privacy guarantees before decoding.",
+    "execution": {
+      "taskSupport": "forbidden",
+    },
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "name": "server_info",
+    "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "additionalProperties": false,
+          "properties": {
+            "max_batch_size": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer",
+            },
+            "max_concurrent": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer",
+            },
+            "max_gclid_bytes": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer",
+            },
+            "max_gclid_chars": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer",
+            },
+            "max_input_chars": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer",
+            },
+            "max_queue": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer",
+            },
+          },
+          "required": [
+            "max_gclid_chars",
+            "max_gclid_bytes",
+            "max_input_chars",
+            "max_batch_size",
+            "max_concurrent",
+            "max_queue",
+          ],
+          "type": "object",
+        },
+        "name": {
+          "type": "string",
+        },
+        "privacy": {
+          "additionalProperties": false,
+          "properties": {
+            "logs_inputs": {
+              "const": false,
+              "type": "boolean",
+            },
+            "network_calls": {
+              "const": false,
+              "type": "boolean",
+            },
+            "stores_inputs": {
+              "const": false,
+              "type": "boolean",
+            },
+          },
+          "required": [
+            "network_calls",
+            "stores_inputs",
+            "logs_inputs",
+          ],
+          "type": "object",
+        },
+        "supported_layouts": {
+          "items": {
+            "enum": [
+              "short",
+              "legacy",
+              "long",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "version": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+        "version",
+        "supported_layouts",
+        "limits",
+        "privacy",
+      ],
+      "type": "object",
+    },
+    "title": "Server Info",
+  },
+]
+`;
